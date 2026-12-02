@@ -1,0 +1,7 @@
+[
+  {
+    "scope_id": "panel-method-node-outlet",
+    "tag": "text", "field": "text", "before": "Outlet sample", "after": "Filtrate",
+    "source": {"file": "material.md", "locator": "Authorized revision"}
+  }
+]

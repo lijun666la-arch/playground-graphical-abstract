@@ -1,0 +1,73 @@
+{
+  "case_id": "synthetic-ceramic",
+  "interfaces": {
+    "story": {
+      "intake": {
+        "status": "ready",
+        "finding": "Question, method, result and interpretation can be located; the untested range needs a caption qualifier.",
+        "evidence": [
+          {
+            "file": "examples/material.md",
+            "locator": "Question, Methods, Results and Interpretation"
+          }
+        ]
+      }
+    },
+    "entities": {
+      "intake": {
+        "status": "ready",
+        "finding": "Cartridge containment and sample-flow direction are documented. Geometry is schematic.",
+        "evidence": [
+          {
+            "file": "examples/material.md",
+            "locator": "Methods"
+          }
+        ]
+      }
+    },
+    "data": {
+      "intake": {
+        "status": "ready",
+        "finding": "Two groups at three flow settings have original mean and sample SD values. Use bar lengths and matching legend textures.",
+        "evidence": [
+          {
+            "file": "examples/measurements.csv",
+            "locator": "records 1–3, all columns"
+          },
+          {
+            "file": "examples/material.md",
+            "locator": "Results"
+          }
+        ]
+      }
+    },
+    "layout": {
+      "intake": {
+        "status": "ready",
+        "finding": "Use a one-page left-to-right layout with methods before results and the conclusion below. The 1200 × 760 canvas is a demo default.",
+        "evidence": [
+          {
+            "file": "examples/material.md",
+            "locator": "Question through Interpretation"
+          }
+        ]
+      }
+    },
+    "export": {
+      "intake": {
+        "status": "ready",
+        "finding": "Demo targets editable SVG, PNG at 192 dpi and PDF. The authorized edit identifies a single original label.",
+        "evidence": [
+          {
+            "file": "examples/material.md",
+            "locator": "Authorized revision"
+          },
+          {
+            "file": "examples/edit.json",
+            "locator": "scope_id, before and after"
+          }
+        ]
+      }
+    }
+  }
+}

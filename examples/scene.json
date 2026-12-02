@@ -1,0 +1,69 @@
+{
+  "case_id": "synthetic-ceramic",
+  "canvas": [1200, 760],
+  "title": "Layered ceramic filtration",
+  "title_source": {"file": "material.md", "locator": "Question"},
+  "subtitle": {
+    "text": "Matched-flow comparison of plain and layered cartridges",
+    "source": {"file": "material.md", "locator": "Methods"}
+  },
+  "takeaway": {
+    "text": "Layered cartridges gave lower outlet turbidity at the three tested flow settings.",
+    "source": {"file": "material.md", "locator": "Interpretation"}
+  },
+  "uncertainty": ["The source reports three tested flow settings. Extrapolation is unsupported."],
+  "panels": [
+    {
+      "id": "question", "kind": "text", "role": "question", "box": [32, 109, 1136, 135],
+      "title": "Does cartridge layering improve filtration?",
+      "source": {"file": "material.md", "locator": "Question"},
+      "lines": [
+        {
+          "text": "Compare outlet turbidity at the same nominal water flow.",
+          "source": {"file": "material.md", "locator": "Question; Methods"}
+        }
+      ]
+    },
+    {
+      "id": "method", "kind": "diagram", "role": "method", "box": [32, 263, 550, 375],
+      "title": "Follow the water sample",
+      "source": {"file": "material.md", "locator": "Methods"},
+      "edge_labels": {"flow": "Sample flow"},
+      "regions": [
+        {"id": "housing", "label": "Filter housing", "box": [164, 22, 170, 104],
+         "source": {"file": "material.md", "locator": "Methods, sentence 2"}}
+      ],
+      "nodes": [
+        {"id": "feed", "label": "Feed water", "box": [2, 65, 118, 44],
+         "source": {"file": "material.md", "locator": "Methods, sentence 1"}},
+        {"id": "cartridge", "label": ["Ceramic", "cartridge"], "box": [184, 50, 130, 69],
+         "region": "housing", "tone": 1,
+         "source": {"file": "material.md", "locator": "Methods, sentences 1–3"}},
+        {"id": "outlet", "label": "Outlet sample", "box": [378, 65, 128, 44],
+         "source": {"file": "material.md", "locator": "Methods, sentence 1"}},
+        {"id": "meter", "label": ["Turbidity", "meter"], "box": [378, 177, 128, 64], "tone": 3,
+         "source": {"file": "material.md", "locator": "Methods, sentence 4"}}
+      ],
+      "edges": [
+        {"id": "feed-cartridge", "from": "feed", "to": "cartridge", "kind": "flow",
+         "points": [[120, 87], [184, 87]], "source": {"file": "material.md", "locator": "Methods, sentence 5"}},
+        {"id": "cartridge-outlet", "from": "cartridge", "to": "outlet", "kind": "flow",
+         "points": [[314, 87], [378, 87]], "source": {"file": "material.md", "locator": "Methods, sentence 5"}},
+        {"id": "outlet-meter", "from": "outlet", "to": "meter", "kind": "flow",
+         "points": [[442, 109], [442, 177]], "source": {"file": "material.md", "locator": "Methods, sentences 4–5"}}
+      ]
+    },
+    {
+      "id": "results", "kind": "bar", "role": "result", "box": [600, 263, 568, 375],
+      "title": "Outlet turbidity by flow setting",
+      "source": {"file": "material.md", "locator": "Results"},
+      "csv": "measurements.csv",
+      "x_column": "flow", "x_label": "Nominal flow (mL/min)",
+      "y_label": "Turbidity (NTU) · mean ± SD (n = 3)", "y_unit": "NTU",
+      "series": [
+        {"column": "plain", "label": "Plain cartridge", "error": "plain_sd", "error_definition": "Sample SD, n = 3"},
+        {"column": "layered", "label": "Layered cartridge", "error": "layered_sd", "error_definition": "Sample SD, n = 3"}
+      ]
+    }
+  ]
+}

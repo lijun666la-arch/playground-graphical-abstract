@@ -1,0 +1,10 @@
+{
+  "case_id": "synthetic-ceramic",
+  "items": [
+    {"id":"research-question","role":"question","destination":"figure","target":"panel-question","statement":"Does layering lower outlet turbidity at matched flow?","source":{"file":"material.md","locator":"Question"}},
+    {"id":"filter-method","role":"method","destination":"figure","target":"panel-method","statement":"Water flows through a cartridge and is measured at the outlet.","source":{"file":"material.md","locator":"Methods"}},
+    {"id":"measured-result","role":"result","destination":"figure","target":"panel-results","statement":"The groups differ in measured turbidity across the three tested flow settings.","source":{"file":"measurements.csv","locator":"Records 1–3, all columns"}},
+    {"id":"study-takeaway","role":"conclusion","destination":"figure","target":"takeaway","statement":"Layered cartridges yielded lower outlet turbidity under tested conditions.","source":{"file":"material.md","locator":"Interpretation"}},
+    {"id":"scope-limit","role":"context","destination":"caption","statement":"Performance outside the tested settings was not evaluated.","source":{"file":"material.md","locator":"Interpretation, sentence 2"}}
+  ]
+}
