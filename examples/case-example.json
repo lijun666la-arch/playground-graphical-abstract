@@ -1,0 +1,7 @@
+{
+  "case_id": "synthetic-ceramic",
+  "output_contract": {
+    "required": ["case_id", "status", "artifacts", "uncertainty"],
+    "note": "Fictional interface example. The official case supplies its own output contract."
+  }
+}

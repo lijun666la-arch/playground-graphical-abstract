@@ -1,7 +1,7 @@
 # Source-bound graphical abstracts
 
-A Bohrium Playground Skill for creating and editing a one-page scientific graphical abstract. This repository publishes the Skill from the v1.2 submission of the [Graphical Abstract challenge](https://play.bohrium.com/challenge/graphical-abstract-7030fff2/guide).
+This repository publishes the v1.3 Skill for the [Bohrium Playground Graphical Abstract challenge](https://play.bohrium.com/challenge/graphical-abstract-7030fff2/guide). The previous [v1.2 release](../../tree/v1.2) remains available for reviewing the files submitted with that version.
 
-Start with [SKILL.md](SKILL.md). The workflow reviews the original material before drawing, then checks the rendered figure and its editable source. The five interfaces cover the research story, entities and spatial relations, data encoding and legend, page layout, and editable export.
+Start with [SKILL.md](SKILL.md). The five interfaces cover the research story, entities and spatial relations, data encoding and legend, page layout, and editable export. The [per-deliverable work order](references/work-order.md) covers source-based drawing, charts from original data, source-preserving edits, and a check of the final result and files.
 
-The [fictional ceramic filtration example](examples/material.md) includes a [source table](examples/measurements.csv), an [intake audit](examples/intake-audit.json), a [scene specification](examples/scene.json), and a [scoped edit](examples/edit.json). The Skill entry provides commands for reproducing the example.
+The [fictional ceramic filtration example](examples/material.md) includes a [source table](examples/measurements.csv), an [intake audit](examples/intake-audit.json), a [scene specification](examples/scene.json), and a [separate original SVG for a scoped edit](examples/original-label.svg). See the Skill entry for reproduction commands.

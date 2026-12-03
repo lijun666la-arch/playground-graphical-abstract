@@ -9,6 +9,8 @@ description: Create or revise a one-page scientific graphical abstract from rese
 
 Open `/input/case.json`, the supplied `task.md` and the relevant original attachments. Resolve actual filenames, output contract, case ID, panel names, requested changes, dimensions, units and source hierarchy. Inspect original figure pages alongside extracted text when geometry or symbols matter. Preserve input files. Use `/app/work` for working files and `/app/output` for required deliverables.
 
+Build the [per-deliverable work order](references/work-order.md) from the actual case. Identify each requested new figure, source-data chart and original-artwork edit independently. Resolve their target paths, source priority and completion criteria before choosing a drawing tool. Save an editable source and matching preview early, then resolve the highest-priority remaining gaps.
+
 ## Check each incoming case before drawing
 
 Read all five references below for every incoming case. Start an audit using the [record format](references/audit-format.md) before authoring the scene or applying an edit. For each interface write an intake decision, a specific finding and a locator for each supporting input. Mark absent required evidence as blocked and explain what it prevents. Mark an interface not applicable only when the work order gives a reason, such as a purely qualitative case with no quantitative marks. For scoped edits, check the affected content and identify the baseline evidence used to protect the other content.
@@ -25,7 +27,7 @@ Run `check_audit.py intake` to check coverage and evidence paths. Work on the su
 
 For a new SVG, translate the plan to the [scene format](references/methods.md#composer-contract), run the checks, and compose from that scene. Recheck story target IDs against the generated ledger. For a source-preserving edit, open a rendered baseline, locate the exact object and old value, apply only requested edits and compare the affected and protected content. For complex panels outside the helpers' geometry or chart types, use the available source-native tool and record equivalent checks. Keep any required created and edited figures separately identified in the case result.
 
-Write `result.json` with the original case ID and the exact output contract. Attach required artifacts, sources, uncertainty, change and export evidence as allowed by that contract. If a source is unavailable or a check fails, preserve the valid portion and record the affected scope. See the [runtime instructions](references/runtime.md).
+Write `result.json` with the original case ID and the exact output contract. Attach required artifacts, sources, uncertainty, change and export evidence as allowed by that contract. Run `scripts/check_delivery.py` using the actual case, result, and required field and artifact pointers. If a source is unavailable or a check fails, preserve the valid portion and record the affected scope. See the [runtime instructions](references/runtime.md#check-on-disk).
 
 ## Run the fictional example
 
@@ -44,3 +46,5 @@ python3 -B scripts/export.py "$work/figure-edited.svg" "$work/figure-edited" --d
 ```
 
 See the [example intake record](examples/intake-audit.json) and the [five-check record format](references/audit-format.md) to review findings before running any drawing command. The example produces a 1200 × 760 editable SVG and six measurable bar marks, a scoped change record and 2400 × 1520 px PNG at 192 dpi, plus a PDF export. Use case-specific fields and paths for evaluation.
+
+To rehearse an edit against a supplied original, use [original-label.svg](examples/original-label.svg) and [original-edit.json](examples/original-edit.json) with `edit_svg.py`. The [delivery check example](references/work-order.md#fictional-delivery-check) verifies a result document and its actual files.
