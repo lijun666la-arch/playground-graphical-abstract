@@ -1,0 +1,12 @@
+[
+  {
+    "id": "sampling-point",
+    "field": "style.fill",
+    "before": "#188787",
+    "after": "#355b96",
+    "source": {
+      "file": "material.md",
+      "locator": "Authorized style revision"
+    }
+  }
+]

@@ -48,3 +48,7 @@ python3 -B scripts/export.py "$work/figure-edited.svg" "$work/figure-edited" --d
 See the [example intake record](examples/intake-audit.json) and the [five-check record format](references/audit-format.md) to review findings before running any drawing command. The example produces a 1200 × 760 editable SVG and six measurable bar marks, a scoped change record and 2400 × 1520 px PNG at 192 dpi, plus a PDF export. Use case-specific fields and paths for evaluation.
 
 To rehearse an edit against a supplied original, use [original-label.svg](examples/original-label.svg) and [original-edit.json](examples/original-edit.json) with `edit_svg.py`. The [delivery check example](references/work-order.md#fictional-delivery-check) verifies a result document and its actual files.
+
+The [scatter example](examples/scatter-scene.json) illustrates repeated x values, an explicitly missing record, and asymmetric source interval endpoints. Run `compose.py` and the data check with that scene. The [separate inline-style edit](examples/style-edit.json) changes only the supplied original's sample-point fill. Verify both rendered previews and the edit proof.
+
+The [calibrated section example](examples/scale-scene.json) shows a nested compartment and a scale bar tied to the source calibration.

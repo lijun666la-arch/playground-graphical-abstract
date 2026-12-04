@@ -5,7 +5,7 @@
   </g>
   <g id="outlet-assembly" inkscape:groupmode="layer" inkscape:label="Original outlet assembly">
     <path class="pipe" d="M42 79 H312"/>
-    <circle cx="311" cy="79" r="9" fill="#188787"/>
+    <circle id="sampling-point" cx="311" cy="79" r="9" style="fill: #188787 !important; stroke: #153140; stroke-width: 2"/>
     <text class="stream" id="stream-label" x="214" y="58">Outlet sample</text>
   </g>
   <g id="original-legend" inkscape:groupmode="layer" inkscape:label="Original legend">

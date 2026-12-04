@@ -1,7 +1,7 @@
 # Source-bound graphical abstracts
 
-This repository publishes the v1.3 Skill for the [Bohrium Playground Graphical Abstract challenge](https://play.bohrium.com/challenge/graphical-abstract-7030fff2/guide). The previous [v1.2 release](../../tree/v1.2) remains available for reviewing the files submitted with that version.
+This public repository contains the v1.4 Skill for the [Bohrium Playground Graphical Abstract challenge](https://play.bohrium.com/challenge/graphical-abstract-7030fff2/guide). Previous versions are available at [v1.3](https://github.com/lijun666la-arch/playground-graphical-abstract/tree/v1.3) and [v1.2](https://github.com/lijun666la-arch/playground-graphical-abstract/tree/v1.2).
 
-Start with [SKILL.md](SKILL.md). The five interfaces cover the research story, entities and spatial relations, data encoding and legend, page layout, and editable export. The [per-deliverable work order](references/work-order.md) covers source-based drawing, charts from original data, source-preserving edits, and a check of the final result and files.
+Start with [SKILL.md](SKILL.md). The five interfaces check scientific claims, entities and spatial relationships, data and legends, page layout, and editable exports. The [work-order guide](references/work-order.md) explains how to check the final result and delivery files.
 
-The [fictional ceramic filtration example](examples/material.md) includes a [source table](examples/measurements.csv), an [intake audit](examples/intake-audit.json), a [scene specification](examples/scene.json), and a [separate original SVG for a scoped edit](examples/original-label.svg). See the Skill entry for reproduction commands.
+The fictional examples cover [scatter plots with asymmetric intervals](examples/scatter-scene.json), [nested regions with a calibrated scale bar](examples/scale-scene.json), and [a scoped change to an original SVG's inline style](examples/style-edit.json).

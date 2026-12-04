@@ -1,0 +1,61 @@
+{
+  "case_id": "synthetic-ceramic-scatter",
+  "canvas": [
+    920,
+    580
+  ],
+  "title": "Outlet turbidity by water temperature",
+  "title_source": {
+    "file": "material.md",
+    "locator": "Synthetic scatter exercise"
+  },
+  "takeaway": {
+    "text": "Observations at 35 °C remain separate. The layered observation at 50 °C is missing.",
+    "source": {
+      "file": "material.md",
+      "locator": "Synthetic scatter exercise"
+    }
+  },
+  "uncertainty": [
+    "Interval confidence level is unspecified. The table does not support interpolation."
+  ],
+  "panels": [
+    {
+      "id": "observations",
+      "kind": "scatter",
+      "role": "result",
+      "box": [
+        32,
+        109,
+        856,
+        351
+      ],
+      "title": "Plots show each available observation and its interval",
+      "source": {
+        "file": "material.md",
+        "locator": "Synthetic scatter exercise"
+      },
+      "csv": "scatter.csv",
+      "x_column": "temperature",
+      "x_label": "Water temperature (°C)",
+      "y_label": "Outlet turbidity (NTU) · supplied interval",
+      "y_unit": "NTU",
+      "series": [
+        {
+          "column": "plain",
+          "label": "Plain cartridge",
+          "lower": "plain_low",
+          "upper": "plain_high",
+          "error_definition": "Source-supplied endpoints; confidence level unspecified"
+        },
+        {
+          "column": "layered",
+          "label": "Layered cartridge",
+          "lower": "layered_low",
+          "upper": "layered_high",
+          "error_definition": "Source-supplied endpoints; confidence level unspecified"
+        }
+      ]
+    }
+  ]
+}

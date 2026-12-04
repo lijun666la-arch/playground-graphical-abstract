@@ -52,7 +52,7 @@ def check_story(spec, evidence, plan, ledger):
 
 def check_panels(spec, evidence, stage):
     panels = []
-    kinds = {"diagram"} if stage == "entities" else {"bar", "line"}
+    kinds = {"diagram"} if stage == "entities" else {"bar", "line", "scatter"}
     for panel in spec["panels"]:
         if panel["kind"] not in kinds:
             continue
@@ -62,6 +62,8 @@ def check_panels(spec, evidence, stage):
         render_panel_body(body, panel, evidence, pid)
         if stage == "entities":
             rows = {key: panel.get(key, []) for key in ("nodes", "regions", "edges")}
+            if "scale_bar" in panel:
+                rows["scale_bar"] = panel["scale_bar"]
         else:
             rows = {key: panel[key] for key in ("csv", "x_column", "x_label", "y_label", "series")}
             rows["y_unit"] = panel.get("y_unit")
