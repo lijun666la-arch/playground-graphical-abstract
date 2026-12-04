@@ -1,7 +1,7 @@
 # Source-bound graphical abstracts
 
-This public repository contains the v1.4 Skill for the [Bohrium Playground Graphical Abstract challenge](https://play.bohrium.com/challenge/graphical-abstract-7030fff2/guide). Previous versions are available at [v1.3](https://github.com/lijun666la-arch/playground-graphical-abstract/tree/v1.3) and [v1.2](https://github.com/lijun666la-arch/playground-graphical-abstract/tree/v1.2).
+This repository publishes the v1.5 Skill for the [Bohrium Playground Graphical Abstract challenge](https://play.bohrium.com/challenge/graphical-abstract-7030fff2/guide).
 
-Start with [SKILL.md](SKILL.md). The five interfaces check scientific claims, entities and spatial relationships, data and legends, page layout, and editable exports. The [work-order guide](references/work-order.md) explains how to check the final result and delivery files.
+[SKILL.md](SKILL.md) routes each work order to a complete abstract, a data figure or a scoped edit. The five references cover the research story, entities and spatial relations, data encoding and legend, page layout, and editable export. The [fictional ceramic filtration example](examples/material.md) shows how to reproduce a drawing and check its source.
 
-The fictional examples cover [scatter plots with asymmetric intervals](examples/scatter-scene.json), [nested regions with a calibrated scale bar](examples/scale-scene.json), and [a scoped change to an original SVG's inline style](examples/style-edit.json).
+Previous versions are available as [v1.2](https://github.com/lijun666la-arch/playground-graphical-abstract/tree/v1.2), [v1.3](https://github.com/lijun666la-arch/playground-graphical-abstract/tree/v1.3) and [v1.4](https://github.com/lijun666la-arch/playground-graphical-abstract/tree/v1.4).

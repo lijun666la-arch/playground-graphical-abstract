@@ -141,17 +141,9 @@ def diagram(group, panel, bounds, evidence, prefix):
         key = token(row["id"])
         box = row["box"]
         box_ok(box, bounds)
-        identifier = prefix + "-region-" + key
-        parent = row.get("parent")
-        if parent is not None:
-            require(parent in regions, f"{key}: declare parent region before child")
-            px, py, pw, ph = regions[parent]
-            box_ok(box, (px+3, py+27, pw-6, ph-30))
-        evidence.add(identifier, "region", row["source"])
-        if parent is not None:
-            evidence.elements[identifier]["parent_region"] = prefix + "-region-" + parent
+        evidence.add(prefix + "-region-" + key, "region", row["source"])
         regions[key] = box
-        node = make(containers, "g", id=identifier)
+        node = make(containers, "g", id=prefix + "-region-" + key)
         rect(node, *box, rx=12, fill="#EFF5F7", stroke="#79929E", stroke_dasharray="6 4")
         words(node, box[0]+12, box[1]+21, row["label"], 13, fit=box, color=MUTED, weight=700)
 
@@ -222,24 +214,6 @@ def diagram(group, panel, bounds, evidence, prefix):
             line(legend, x, y-4, x+22, y-4, **edge_style(kind))
             words(legend, x+30, y, panel.get("edge_labels", {}).get(kind, EDGE[kind]), 12,
                   fit=(x+28, y-15, width-30, 18), color=MUTED)
-    if scale := panel.get("scale_bar"):
-        x, y = scale["origin"]
-        length, units_per_px = scale["length"], scale["units_per_px"]
-        require(type(length) in (int, float) and type(units_per_px) in (int, float)
-                and length > 0 and units_per_px > 0, "Scale length and calibration must be positive numbers")
-        unit = scale["unit"]
-        require(isinstance(unit, str) and unit.strip(), "Scale bar requires a source unit")
-        px = length / units_per_px
-        box_ok((x, y-26, px, 32), bounds)
-        identifier = prefix + "-scale"
-        evidence.add(identifier, "scale_bar", scale["source"])
-        evidence.elements[identifier].update(length=length, units_per_px=units_per_px, unit=unit, length_px=px)
-        group_scale = layer(group, identifier, "Calibrated scale")
-        line(group_scale, x, y, x+px, y, stroke=INK, stroke_width=2)
-        for endpoint in (x, x+px):
-            line(group_scale, endpoint, y-4, endpoint, y+4, stroke=INK, stroke_width=2)
-        words(group_scale, x+px/2, y-8, f"{length:g} {unit}", 12,
-              fit=(x, y-26, px, 22), anchor="middle", color=INK)
 
 
 def number(raw):
@@ -264,28 +238,6 @@ def axis_ticks(low, high):
     return ticks
 
 
-def plot_marker(parent, index, x, y, color, **attrs):
-    style = {"fill": color, "stroke": "#FFFFFF", "stroke_width": .8, **attrs}
-    size = 4.2
-    if index == 0:
-        make(parent, "circle", cx=x, cy=y, r=size, **style)
-    elif index == 1:
-        rect(parent, x-size, y-size, size*2, size*2, **style)
-    elif index == 2:
-        make(parent, "polygon", points=f"{x},{y-size} {x+size},{y} {x},{y+size} {x-size},{y}", **style)
-    else:
-        make(parent, "polygon", points=f"{x},{y-size} {x+size},{y+size} {x-size},{y+size}", **style)
-
-
-def uncertainty_columns(series):
-    columns = [key for key in ("error", "lower", "upper") if key in series]
-    require(columns in ([], ["error"], ["lower", "upper"]),
-            "Use either one error magnitude or both lower and upper bounds")
-    require(not columns or isinstance(series.get("error_definition"), str) and series["error_definition"].strip(),
-            "Describe what uncertainty represents in error_definition")
-    return columns
-
-
 def plot(group, panel, bounds, evidence, prefix):
     kind = panel["kind"]
     csv_name = panel["csv"]
@@ -294,9 +246,7 @@ def plot(group, panel, bounds, evidence, prefix):
     table = evidence.path(csv_name)
     defs = make(group, "defs")
     x_col = panel["x_column"]
-    interval_keys = [uncertainty_columns(s) for s in series]
-    required = {x_col, *(s["column"] for s in series)}
-    required.update(s[key] for s, keys in zip(series, interval_keys) for key in keys)
+    required = {x_col, *(s["column"] for s in series), *(s["error"] for s in series if "error" in s)}
     with table.open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle, delimiter=panel.get("delimiter", ","))
         headers = reader.fieldnames or []
@@ -309,15 +259,14 @@ def plot(group, panel, bounds, evidence, prefix):
     require(1 <= len(data) <= (10 if kind == "bar" else 150), "Split dense charts or use a suitable source-native renderer")
     labels = [row[x_col] for _, row in data]
     require(all(label.strip() for label in labels), "Empty x value")
-    xs = list(range(len(data))) if kind == "bar" else [number(label) for label in labels]
-    if kind == "bar":
-        require(len(set(labels)) == len(data), "Duplicate bar categories")
+    xs = [number(label) for label in labels] if kind == "line" else list(range(len(data)))
+    require(len(set(xs if kind == "line" else labels)) == len(data), "Duplicate x values")
     if kind == "line":
-        require(all(a < b for a, b in zip(xs, xs[1:])), "Line x values must be strictly increasing in the source table")
+        require(xs == sorted(xs), "Line x values must be strictly increasing in the source table")
 
     entries = []
     domain = [0] if kind == "bar" else []
-    for s, keys in zip(series, interval_keys):
+    for s in series:
         positions = []
         for index, row in data:
             raw = row[s["column"]]
@@ -325,17 +274,10 @@ def plot(group, panel, bounds, evidence, prefix):
                 positions.append((None, None))
                 continue
             value = number(raw)
-            interval = None
-            if keys == ["error"]:
-                error = number(row[s["error"]])
-                require(error >= 0, f"Negative error magnitude in record {index}")
-                interval = (value-error, value+error)
-            elif keys:
-                interval = (number(row[s["lower"]]), number(row[s["upper"]]))
-                require(interval[0] <= value <= interval[1],
-                        f"Interval does not contain reported value in record {index}")
-            domain.extend(interval if interval is not None else (value,))
-            positions.append((value, interval))
+            error = number(row[s["error"]]) if "error" in s else None
+            require(error is None or error >= 0, f"Negative error magnitude in record {index}")
+            domain.extend((value - (error or 0), value + (error or 0)))
+            positions.append((value, error))
         require(any(v is not None for v, _ in positions), f"No values in {s['column']}")
         entries.append(positions)
     lo, hi = min(domain), max(domain)
@@ -343,8 +285,8 @@ def plot(group, panel, bounds, evidence, prefix):
     if lo == hi:
         lo, hi = (0, 1) if lo == 0 else (lo-abs(lo)*.1, hi+abs(hi)*.1)
     pad = (hi-lo)*.11
-    low = lo-pad if kind != "bar" or lo < 0 else 0
-    high = hi+pad if kind != "bar" or hi > 0 else 0
+    low = lo-pad if kind == "line" or lo < 0 else 0
+    high = hi+pad if kind == "line" or hi > 0 else 0
     require(math.isfinite(high-low) and high > low, "Y scale cannot be represented")
     ticks = axis_ticks(low, high)
     low, high = ticks[0], ticks[-1]
@@ -352,17 +294,8 @@ def plot(group, panel, bounds, evidence, prefix):
     width, height = bounds[2:]
     left, top, right, bottom = 50, 38, width-15, height-66
     require(right-left >= 130 and bottom-top >= 95, "Plot panel is too small")
-    if kind == "bar":
-        xlo, xhi = -.5, len(xs)-.5
-    else:
-        xlo, xhi = min(xs), max(xs)
+    xlo, xhi = (xs[0], xs[-1]) if kind == "line" else (-.5, len(xs)-.5)
     require(math.isfinite(xhi-xlo), "X range exceeds supported numeric precision")
-    if kind == "scatter" and xlo < xhi:
-        xpad = (xhi-xlo)*.06
-        xticks = axis_ticks(xlo-xpad, xhi+xpad)
-        xlo, xhi = xticks[0], xticks[-1]
-    else:
-        xticks = [xlo] if xlo == xhi else [xlo+(xhi-xlo)*i/4 for i in range(5)]
     dx = lambda x: (left+right)/2 if xlo == xhi else left+(right-left)*(x-xlo)/(xhi-xlo)
     dy = lambda y: bottom-(bottom-top)*(y-low)/(high-low)
     axes = layer(group, prefix + "-axes", "Axes and units")
@@ -379,8 +312,9 @@ def plot(group, panel, bounds, evidence, prefix):
     line(axes, left, bottom, right, bottom, stroke=MUTED)
     if kind == "bar" and low < 0 < high:
         line(axes, left, dy(0), right, dy(0), stroke=MUTED)
-    if kind != "bar":
-        for x in xticks:
+    if kind == "line":
+        ticks = [xlo] if xlo == xhi else [xlo+(xhi-xlo)*i/4 for i in range(5)]
+        for x in ticks:
             words(axes, dx(x), bottom+20, format_tick(x), 11, fit=(dx(x)-28, bottom, 56, 27),
                   anchor="middle", color=MUTED)
     else:
@@ -390,7 +324,7 @@ def plot(group, panel, bounds, evidence, prefix):
                   anchor="middle", color=MUTED)
 
     legend = layer(group, prefix + "-legend", "Data legend")
-    for i, (s, positions, keys) in enumerate(zip(series, entries, interval_keys)):
+    for i, (s, positions) in enumerate(zip(series, entries)):
         sid = prefix + "-series-" + str(i+1)
         marks = layer(group, sid, s["label"])
         hue = ACCENTS[i]
@@ -411,20 +345,15 @@ def plot(group, panel, bounds, evidence, prefix):
                 fill = f"url(#{pid})"
             rect(legend, lx, ly-10, 13, 11, fill=fill, stroke=INK)
         else:
-            if kind == "line":
-                line(legend, lx, ly-4, lx+17, ly-4, stroke=hue, stroke_width=2, stroke_dasharray=dash)
-            plot_marker(legend, i, lx+8, ly-4, hue)
+            line(legend, lx, ly-4, lx+17, ly-4, stroke=hue, stroke_width=2, stroke_dasharray=dash)
         words(legend, lx+24, ly, s["label"], 12, fit=(lx+22, ly-15, row_width-27, 19), color=MUTED)
         previous = None
-        for j, ((value, interval), (row_no, row)) in enumerate(zip(positions, data)):
+        for j, ((value, error), (row_no, row)) in enumerate(zip(positions, data)):
             source = {"file": csv_name, "locator": f"CSV data record {row_no}; columns {x_col}, {s['column']}",
                       "x": row[x_col], "y": row[s["column"]], "y_unit": panel.get("y_unit")}
             if "error" in s:
                 source["error_column"] = s["error"]
                 source["error_raw"] = row[s["error"]]
-            if keys:
-                source["uncertainty_columns"] = {key: s[key] for key in keys}
-                source["uncertainty_raw"] = {key: row[s[key]] for key in keys}
                 source["error_definition"] = s["error_definition"]
             mid = f"{sid}-r{row_no}"
             evidence.add(mid, "missing_mark" if value is None else "data_mark", source)
@@ -432,10 +361,10 @@ def plot(group, panel, bounds, evidence, prefix):
                 previous = None
                 continue
             x, y = dx(xs[j]), dy(value)
-            if kind != "bar":
-                if kind == "line" and previous is not None:
+            if kind == "line":
+                if previous is not None:
                     line(marks, *previous, x, y, stroke=hue, stroke_width=2, stroke_dasharray=dash)
-                plot_marker(marks, i, x, y, hue, id=mid)
+                make(marks, "circle", id=mid, cx=x, cy=y, r=3.3, fill=hue, stroke="#FFFFFF")
                 previous = (x, y)
             else:
                 bar = (right-left)/len(xs)*.72/len(series)
@@ -445,14 +374,11 @@ def plot(group, panel, bounds, evidence, prefix):
                 else:
                     rect(marks, x-bar/2+1, min(y, dy(0)), max(1, bar-2), abs(y-dy(0)),
                          id=mid, fill=fill, stroke=INK)
-            if interval is not None:
-                interval_group = make(marks, "g", id=mid+"-interval")
-                top_err, bottom_err = dy(interval[1]), dy(interval[0])
-                line(interval_group, x, top_err, x, bottom_err, stroke=INK)
+            if error is not None:
+                top_err, bottom_err = dy(value+error), dy(value-error)
+                line(marks, x, top_err, x, bottom_err, stroke=INK)
                 for cap in (top_err, bottom_err):
-                    line(interval_group, x-4, cap, x+4, cap, stroke=INK)
-                evidence.elements[mid]["interval_svg_id"] = mid+"-interval"
-                evidence.elements[mid]["plotted_interval"] = list(interval)
+                    line(marks, x-4, cap, x+4, cap, stroke=INK)
 
 
 def layout(spec):
@@ -486,7 +412,7 @@ def render_panel_body(body, panel, evidence, identifier):
         slots = len({edge["kind"] for edge in panel.get("edges", [])})
         reserve = 10 + 19*math.ceil(slots/3)
         diagram(body, panel, (0, 0, w-40, h-69-reserve), evidence, identifier)
-    elif kind in {"bar", "line", "scatter"}:
+    elif kind in {"bar", "line"}:
         reserve = 6 + 20*math.ceil(len(panel["series"])/2)
         plot(body, panel, (0, 0, w-40, h-69-reserve), evidence, identifier)
     else:
@@ -523,7 +449,7 @@ def compose(spec, base):
         role, kind = panel["role"], panel["kind"]
         evidence.add(identifier, "panel", panel["source"])
         evidence.elements[identifier]["role"] = role
-        if kind in {"bar", "line", "scatter"}:
+        if kind in {"bar", "line"}:
             evidence.elements[identifier]["mapping"] = {
                 "chart": kind, "x_column": panel["x_column"], "x_label": panel["x_label"],
                 "y_label": panel["y_label"], "series": panel["series"],

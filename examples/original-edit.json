@@ -1,9 +1,0 @@
-[
-  {
-    "id": "stream-label",
-    "field": "text",
-    "before": "Outlet sample",
-    "after": "Filtrate",
-    "source": {"file": "material.md", "locator": "Authorized revision"}
-  }
-]

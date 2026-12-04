@@ -17,32 +17,6 @@ EDITABLE_ATTRIBUTES = {
     "x1", "y1", "x2", "y2", "width", "height", "cx", "cy", "r", "rx", "ry",
     "transform", "d", "points", "viewBox", "marker-start", "marker-end", "class",
 }
-INLINE_PROPERTIES = {"fill", "stroke", "stroke-width", "stroke-dasharray", "font-size",
-                     "font-weight", "font-style", "opacity", "fill-opacity", "stroke-opacity"}
-CSS_VALUE = re.compile(rb"(?:#[0-9a-fA-F]+|[A-Za-z0-9.%+(), /-]+)")
-
-
-def locate_inline_style(raw, entry, field):
-    prop = field.removeprefix("style.")
-    if prop not in INLINE_PROPERTIES:
-        raise ValueError(f"Unsupported inline style property: {prop}")
-    style = next((m for m in ATTRIBUTE.finditer(raw, entry["offset"], entry["open_end"])
-                  if m.group(1) == b"style"), None)
-    if style is None:
-        raise ValueError("Select an existing inline style")
-    content = style.group(3)
-    if any(fragment in content for fragment in (b"/*", b"&", b"\\", b'"', b"'", b"url(")):
-        raise ValueError("Use a native editor for complex inline styles")
-    declarations = re.finditer(rb"(?:^|;)[ \t\r\n]*([\w-]+)\s*:\s*([^;]*)", content)
-    matches = [m for m in declarations if m.group(1).decode("ascii").lower() == prop]
-    if len(matches) != 1:
-        raise ValueError(f"Expected one existing inline declaration: {prop}")
-    match = matches[0]
-    value = re.sub(rb"\s*!important\s*$", b"", match.group(2), flags=re.IGNORECASE).rstrip()
-    if not CSS_VALUE.fullmatch(value):
-        raise ValueError(f"Unsupported existing inline CSS value: {prop}")
-    start = style.start(3) + match.start(2)
-    return start, start+len(value), value.decode("ascii"), {}
 
 
 def sha(data):
@@ -98,8 +72,6 @@ def locate(raw, entry, field):
                 or entry["children"] or b"<" in raw[start:end]:
             raise ValueError("Select an existing plain-text text, tspan, title or desc")
         return start, end, "".join(entry["characters"]), {}
-    if field.startswith("style."):
-        return locate_inline_style(raw, entry, field)
     if field not in EDITABLE_ATTRIBUTES or field not in entry["attributes"]:
         raise ValueError(f"Select an existing supported presentation attribute, got {field}")
     for match in ATTRIBUTE.finditer(raw, entry["offset"], entry["open_end"]):
@@ -154,11 +126,6 @@ def edit(raw, requests):
         origin = request["source"]
         if not isinstance(before, str) or not isinstance(after, str) or before == after:
             raise ValueError("Need distinct before/after strings")
-        if field.startswith("style.") and (
-            not CSS_VALUE.fullmatch(after.encode("utf-8")) or after.strip() != after
-            or "url(" in after.lower() or after.lower().startswith("var(")
-        ):
-            raise ValueError("Use a simple literal inline CSS value")
         if not all(isinstance(origin.get(key), str) and origin[key].strip() for key in ("file", "locator")):
             raise ValueError("Need edit source.file and source.locator")
         element, (start, end, _, entities) = resolve(raw, original, elements, request)
