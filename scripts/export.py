@@ -1,5 +1,6 @@
-"""Export a standalone editable SVG to same-canvas PDF and PNG previews."""
+"""Export an editable SVG and its supplied local raster assets to PDF and PNG."""
 import argparse
+import base64
 import hashlib
 import json
 import math
@@ -9,11 +10,16 @@ import shutil
 import struct
 import subprocess
 import tempfile
+from urllib.parse import unquote, urlsplit
 from xml.dom import minidom
 from xml.parsers.expat import ExpatError
 import zlib
 
 from svg_source import static_xml
+
+SVG_NS = "http://www.w3.org/2000/svg"
+XLINK_NS = "http://www.w3.org/1999/xlink"
+XML_NS = "http://www.w3.org/XML/1998/namespace"
 
 
 def run(*command):
@@ -74,9 +80,66 @@ def png_resolution(path, dpi, target):
     return [width, height]
 
 
+def raster_type(data):
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if data.startswith(b"RIFF") and data[8:12] == b"WEBP":
+        return "image/webp"
+    raise ValueError("use a supplied PNG, JPEG, GIF, or WebP raster file")
+
+
+def embed_preview_images(document, directory):
+    """Resolve supplied local images into a preview copy without editing the source."""
+    assets = {}
+    for node in document.getElementsByTagNameNS(SVG_NS, "image"):
+        href = node.getAttributeNode("href")
+        xlink = node.getAttributeNodeNS(XLINK_NS, "href")
+        attribute = href if href is not None else xlink
+        if attribute is None:
+            continue
+        ref = attribute.value.strip()
+        if not ref or ref.startswith("#") or ref.lower().startswith("data:"):
+            continue
+        url = urlsplit(ref)
+        if url.scheme or url.netloc or url.query or url.fragment or not url.path:
+            raise ValueError(f"Image must be a supplied local raster file: {ref}")
+        ancestor = node
+        while ancestor.nodeType == ancestor.ELEMENT_NODE:
+            if ancestor.getAttributeNS(XML_NS, "base"):
+                raise ValueError(f"Resolve xml:base locally before exporting the image: {ref}")
+            ancestor = ancestor.parentNode
+        relative = Path(unquote(url.path, errors="strict"))
+        path = (directory / relative).resolve()
+        if relative.is_absolute() or not path.is_relative_to(directory):
+            raise ValueError(f"Image must be inside the source SVG directory: {ref}")
+        if not path.is_file():
+            raise ValueError(f"Missing linked image: {ref}")
+        if path not in assets:
+            data = path.read_bytes()
+            try:
+                mime = raster_type(data)
+            except ValueError as exc:
+                raise ValueError(f"Unsupported linked image {ref}: {exc}") from exc
+            entry = {"path": path.relative_to(directory).as_posix(), "sha256": hashlib.sha256(data).hexdigest(),
+                     "media_type": mime}
+            uri = "data:" + mime + ";base64," + base64.b64encode(data).decode("ascii")
+            assets[path] = (uri, entry)
+        uri = assets[path][0]
+        attribute.value = uri
+        if href is not None and xlink is not None:
+            xlink.value = uri
+    return [entry for _, entry in assets.values()]
+
+
 def export(source, prefix, dpi, backend):
     content = source.read_bytes()
-    width, height = dimensions(minidom.parseString(static_xml(content)))
+    document = minidom.parseString(static_xml(content))
+    width, height = dimensions(document)
+    assets = embed_preview_images(document, source.parent)
     target = [round(width * dpi / 96), round(height * dpi / 96)]
     if min(target) < 1 or max(target) > 16000 or math.prod(target) > 40000000:
         raise ValueError(f"unsupported raster size: {target}")
@@ -87,6 +150,10 @@ def export(source, prefix, dpi, backend):
     failures = []
     with tempfile.TemporaryDirectory(prefix=".export-", dir=prefix.parent) as tmp:
         png, pdf = (Path(tmp) / f"figure.{suffix}" for suffix in ("png", "pdf"))
+        render_source = source
+        if assets:
+            render_source = Path(tmp) / "preview-source.svg"
+            render_source.write_bytes(document.toxml(encoding="utf-8"))
         for candidate in backends:
             tool = available[candidate]
             if not tool:
@@ -106,7 +173,7 @@ def export(source, prefix, dpi, backend):
                     run(tool, "-f", "pdf", "-o", str(pdf), str(source))
                 else:
                     script = Path(__file__).with_name("render_browser.cjs")
-                    version = run(tool, str(script), str(source), str(png), str(pdf),
+                    version = run(tool, str(script), str(render_source), str(png), str(pdf),
                                   str(width), str(height), str(dpi / 96))
                 pixels = png_resolution(png, dpi, target)
                 if not pdf.read_bytes().startswith(b"%PDF-"):
@@ -120,6 +187,8 @@ def export(source, prefix, dpi, backend):
                       "source_sha256": hashlib.sha256(content).hexdigest(),
                       "backend": candidate, "version": version, "png_pixels": pixels,
                       "png_dpi": dpi, "source_canvas_css_px": [width, height],
+                      "linked_raster_assets": assets,
+                      "embedded_preview_assets": assets if candidate == "browser" else [],
                       "checks": ["PNG signature, raster dimensions and dpi metadata", "PDF signature"]
                       + (["Chromium bounds for text carrying data-fit"] if candidate == "browser" else []),
                       "pending": ["visual inspection", "PDF page size and fonts"], "fallbacks": failures}

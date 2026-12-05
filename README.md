@@ -1,7 +1,7 @@
 # Source-bound graphical abstracts
 
-This repository publishes the v1.6 Skill for the [Bohrium Playground Graphical Abstract challenge](https://play.bohrium.com/challenge/graphical-abstract-7030fff2/guide).
+This repository publishes the v1.7 Skill for the [Bohrium Playground Graphical Abstract challenge](https://play.bohrium.com/challenge/graphical-abstract-7030fff2/guide).
 
-[SKILL.md](SKILL.md) describes the five interfaces covering the research story, entities and spatial relations, data encoding and legend, page layout, and editable export. [Research story checks](references/story.md) explain how to reconcile a published numerical comparison with the actual data supplied to the case, including signed statistics and declared precision.
+[SKILL.md](SKILL.md) describes the checks for research story, entities and spatial relations, data encoding and legend, page layout, and editable export. [Export guidance](references/export.md) explains how to preserve supplied raster images when exporting previews of an edited SVG. Keep the approved assets at the original relative paths alongside the editable SVG.
 
-See the [fictional ceramic filtration example](examples/material.md) for reproduction commands. Prior releases are available at [v1.2](https://github.com/lijun666la-arch/playground-graphical-abstract/tree/v1.2) and [v1.5](https://github.com/lijun666la-arch/playground-graphical-abstract/tree/v1.5).
+The [fictional ceramic filtration example](examples/material.md) shows how to reproduce a drawing and check its source. Previous releases remain available under [tags](https://github.com/lijun666la-arch/playground-graphical-abstract/tags).
