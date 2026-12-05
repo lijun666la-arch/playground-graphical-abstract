@@ -14,7 +14,7 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def check_story(spec, evidence, plan, ledger, required_roles=CORE_ROLES):
+def check_story(spec, evidence, plan, ledger):
     require(spec["case_id"] == plan["case_id"], "Story and scene case IDs differ")
     targets = {f"panel-{token(p['id'])}": p["role"] for p in spec["panels"]}
     targets["takeaway"] = "conclusion"
@@ -45,7 +45,7 @@ def check_story(spec, evidence, plan, ledger, required_roles=CORE_ROLES):
                 require(item.get("reason"), f"{identifier}: explain why to omit this claim")
         rows.append(item)
     require(len({row["id"] for row in rows}) == len(rows), "Duplicate story item ID")
-    absent = [role for role in required_roles if role not in covered]
+    absent = [role for role in CORE_ROLES if role not in covered]
     require(not absent, f"Story lacks on-figure or explicitly unresolved coverage: {', '.join(absent)}")
     return {"items": rows, "unresolved": pending, "status": "partial" if pending else "checked"}
 
@@ -96,8 +96,6 @@ def main():
     parser.add_argument("--source-root", type=Path)
     parser.add_argument("--plan", type=Path, help="required for story")
     parser.add_argument("--ledger", type=Path, help="optional generated ledger for story")
-    parser.add_argument("--required-role", action="append", choices=CORE_ROLES,
-                        help="story only; repeat for roles explicitly required by a scoped work order")
     parser.add_argument("--reading-direction", choices=("ltr", "rtl"), default="ltr")
     args = parser.parse_args()
     try:
@@ -107,17 +105,13 @@ def main():
         raw = args.scene.read_bytes()
         spec = json.loads(raw)
         evidence = Evidence(args.source_root or args.scene.parent)
-        require(args.stage == "story" or not args.required_role, "--required-role applies only to story")
         if args.stage == "story":
             require(args.plan is not None, "--plan is required for story")
             ledger = read_json(args.ledger) if args.ledger else None
             if ledger is not None:
                 require(ledger["case_id"] == spec["case_id"] and
                         ledger["spec_sha256"] == hashlib.sha256(raw).hexdigest(), "Ledger does not match this scene")
-            roles = tuple(dict.fromkeys(args.required_role)) if args.required_role else CORE_ROLES
-            report = check_story(spec, evidence, read_json(args.plan), ledger, roles)
-            if args.required_role:
-                report["required_roles"] = list(roles)
+            report = check_story(spec, evidence, read_json(args.plan), ledger)
         elif args.stage == "layout":
             report = check_layout(spec, *layout(spec), args.reading_direction)
         else:

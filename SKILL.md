@@ -9,17 +9,11 @@ description: Create or revise a one-page scientific graphical abstract from rese
 
 Open `/input/case.json`, the supplied `task.md` and the relevant original attachments. Resolve actual filenames, output contract, case ID, panel names, requested changes, dimensions, units and source hierarchy. Inspect original figure pages alongside extracted text when geometry or symbols matter. Preserve input files. Use `/app/work` for working files and `/app/output` for required deliverables.
 
-## Route the work order, then deliver
+## Check each incoming case before drawing
 
-List the requested outputs and protected content before choosing a route. A mixed case can use more than one route. Read the relevant parts of the five references below; apply each check to the requested scope.
+Read all five references below for every incoming case. Start an audit using the [record format](references/audit-format.md) before authoring the scene or applying an edit. For each interface write an intake decision, a specific finding and a locator for each supporting input. Mark absent required evidence as blocked and explain what it prevents. Mark an interface not applicable only when the work order gives a reason, such as a purely qualitative case with no quantitative marks. For scoped edits, check the affected content and identify the baseline evidence used to protect the other content.
 
-| Work order | First usable output | Checks before final delivery |
-| --- | --- | --- |
-| New complete abstract | Draft an editable page from the source narrative, figure, caption and original data. Map question, method, result and conclusion to the page or record unresolved claims. Render a first preview. | Verify all four story roles, relationship directions, data and legend if present, layout and exports. |
-| Draw or replace a data figure/panel | Read the original table and labels. Draw the requested data and save the editable chart plus its row/cell mapping and first preview. | Check values, units, uncertainty, legend, missingness and requested geometry. Check story only for any explicit role, such as a results panel with `--required-role result`. |
-| Edit an existing figure in a specified scope | Open the supplied original, record the target and protected objects, render a baseline, and edit a copy. | Verify old and new values, protected content and same-size before/after views. Apply story, entities and data checks only to the affected content. Use the edit proof and baseline for the protected scope. |
-
-Keep a brief source and issue record while drawing. Save the first usable editable source and rendered preview as early as the case allows. Complete the detailed review after rendering. Use the [five-check record format](references/audit-format.md) or an equivalent record required by the work order. Mark unavailable evidence as blocked and identify checks outside scope. Use `check_audit.py` when you create the structured five-check record.
+Run `check_audit.py intake` to check coverage and evidence paths. Work on the supported portion, using individual scripts when their format matches. After rendering, revisit all five references with the actual files open. Add a final finding and evidence to each interface, then run `check_audit.py final`. The checks validate audit structure and evidence paths. The Agent verifies scientific claims and rendered quality against the originals.
 
 | Interface | Agent input and output | Method and invocation |
 | --- | --- | --- |
@@ -29,7 +23,7 @@ Keep a brief source and issue record while drawing. Save the first usable editab
 | 4. Layout and visual hierarchy | Panel plan and final-size requirements → one-page reading order, panel bounds and rendered visual checks. | [Layout checks](references/layout.md) · `check_interfaces.py layout` |
 | 5. Editable source and export | Approved scene or supplied editable original → native editable output, PNG/PDF and verified export record. | [Source and export checks](references/export.md) · `compose.py`, `edit_svg.py`, `export.py` |
 
-Use the [scene format](references/methods.md#composer-contract) for supported new diagrams and charts. Recheck story target IDs against the generated ledger after composition. For unsupported sources or graphics, use a suitable source-native tool and record the same evidence. Keep distinct created and edited figures separately identified in the case result.
+For a new SVG, translate the plan to the [scene format](references/methods.md#composer-contract), run the checks, and compose from that scene. Recheck story target IDs against the generated ledger. When a published numerical comparison and its source table are both supplied, [reconcile the headline claim against the actual data](references/story.md#reconcile-a-numerical-comparison-with-its-source). For a source-preserving edit, open a rendered baseline, locate the exact object and old value, apply only requested edits and compare the affected and protected content. For complex panels outside the helpers' geometry or chart types, use the available source-native tool and record equivalent checks. Keep any required created and edited figures separately identified in the case result.
 
 Write `result.json` with the original case ID and the exact output contract. Attach required artifacts, sources, uncertainty, change and export evidence as allowed by that contract. If a source is unavailable or a check fails, preserve the valid portion and record the affected scope. See the [runtime instructions](references/runtime.md).
 
@@ -39,12 +33,12 @@ From this skill directory, set `work` to an existing separate directory. The [ma
 
 ```sh
 python3 -B scripts/check_audit.py intake examples/intake-audit.json --root .
-python3 -B scripts/compose.py examples/scene.json "$work/figure.svg" "$work/sources.json"
-python3 -B scripts/export.py "$work/figure.svg" "$work/figure" --dpi 192
-python3 -B scripts/check_interfaces.py story examples/scene.json "$work/story.json" --plan examples/story.json --ledger "$work/sources.json"
+python3 -B scripts/check_interfaces.py story examples/scene.json "$work/story.json" --plan examples/story.json
 python3 -B scripts/check_interfaces.py entities examples/scene.json "$work/entities.json"
 python3 -B scripts/check_interfaces.py data examples/scene.json "$work/data.json"
 python3 -B scripts/check_interfaces.py layout examples/scene.json "$work/layout.json"
+python3 -B scripts/compose.py examples/scene.json "$work/figure.svg" "$work/sources.json"
+python3 -B scripts/check_interfaces.py story examples/scene.json "$work/story.json" --plan examples/story.json --ledger "$work/sources.json"
 python3 -B scripts/edit_svg.py "$work/figure.svg" examples/edit.json "$work/figure-edited.svg" "$work/edit-record.json"
 python3 -B scripts/export.py "$work/figure-edited.svg" "$work/figure-edited" --dpi 192
 ```
